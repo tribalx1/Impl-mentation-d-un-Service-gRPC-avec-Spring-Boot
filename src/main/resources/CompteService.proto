@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+option java_package = "ma.projet.grpc.stubs";
+option java_multiple_files = true;
+
+// Énumération définissant les types de comptes bancaires disponibles
+enum TypeCompte {
+    COURANT = 0;      // Compte courant pour les opérations courantes
+    EPARGNE = 1;      // Compte d'épargne pour les économies
+}
+
+// Message représentant un compte bancaire complet
+message Compte {
+    string id = 1;                    // Identifiant unique du compte
+    float solde = 2;                  // Montant disponible en euros
+    string dateCreation = 3;          // Date de création au format YYYY-MM-DD
+    TypeCompte type = 4;              // Type de compte (COURANT ou EPARGNE)
+}
+
+// Message pour les requêtes de création ou mise à jour d'un compte
+message CompteRequest {
+    float solde = 1;                  // Montant initial du compte
+    string dateCreation = 2;          // Date de création
+    TypeCompte type = 3;              // Type de compte
+}
+
+// Message représentant les statistiques des soldes de tous les comptes
+message SoldeStats {
+    int32 count = 1;     // Nombre total de comptes bancaires
+    float sum = 2;       // Somme totale des soldes de tous les comptes
+    float average = 3;   // Moyenne des soldes (somme / nombre de comptes)
+}
+
+// Message pour la requête de récupération de tous les comptes
+message GetAllComptesRequest {}
+
+// Message pour la réponse contenant la liste complète des comptes
+message GetAllComptesResponse {
+    repeated Compte comptes = 1;      // Liste de tous les comptes
+}
+
+// Message pour la requête de récupération d'un compte par ID
+message GetCompteByIdRequest {
+    string id = 1;                    // Identifiant du compte recherché
+}
+
+// Message pour la réponse contenant un compte spécifique
+message GetCompteByIdResponse {
+    Compte compte = 1;                // Le compte demandé
+}
+
+// Message pour la requête de calcul des statistiques de solde
+message GetTotalSoldeRequest {}
+
+// Message pour la réponse contenant les statistiques de solde
+message GetTotalSoldeResponse {
+    SoldeStats stats = 1;             // Statistiques calculées des soldes
+}
+
+// Message pour la requête de création d'un nouveau compte
+message SaveCompteRequest {
+    CompteRequest compte = 1;         // Informations du compte à créer
+}
+
+// Message pour la réponse suite à la création d'un compte
+message SaveCompteResponse {
+    Compte compte = 1;                // Le compte créé avec son ID généré
+}
+
+// Définition du service gRPC pour la gestion des comptes bancaires
+service CompteService {
+    // Service pour récupérer tous les comptes disponibles
+    rpc AllComptes(GetAllComptesRequest) returns (GetAllComptesResponse);
+    
+    // Service pour récupérer un compte spécifique par son identifiant
+    rpc CompteById(GetCompteByIdRequest) returns (GetCompteByIdResponse);
+    
+    // Service pour calculer les statistiques globales des soldes
+    rpc TotalSolde(GetTotalSoldeRequest) returns (GetTotalSoldeResponse);
+    
+    // Service pour créer un nouveau compte bancaire
+    rpc SaveCompte(SaveCompteRequest) returns (SaveCompteResponse);
+}
